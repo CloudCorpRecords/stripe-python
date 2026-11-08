@@ -1,3 +1,4 @@
+import datetime
 import warnings
 
 from stripe._stripe_object import StripeObject
@@ -94,6 +95,19 @@ class TestApiEncode:
             ("items[1]", "item2"),
             ("items[2]", "item3"),
         ]
+
+    def test_encode_list_of_booleans(self):
+        """Bool elements of a list encode like top-level bools."""
+        result = list(_api_encode({"flags": [True, False]}))
+        assert result == [("flags[0]", "true"), ("flags[1]", "false")]
+
+    def test_encode_list_of_datetimes(self):
+        """Datetime elements of a list encode as unix timestamps."""
+        dt = datetime.datetime(
+            2024, 1, 2, 3, 4, 5, tzinfo=datetime.timezone.utc
+        )
+        result = list(_api_encode({"created": [dt]}))
+        assert result == [("created[0]", 1704164645)]
 
     def test_encode_nested_list_value(self):
         """Test that nested lists (2D arrays) are encoded with double indices."""
