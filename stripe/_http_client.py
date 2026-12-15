@@ -143,11 +143,13 @@ class HTTPClient(object):
         # The API may ask us not to retry (eg; if doing so would be a no-op)
         # or advise us to retry (eg; in cases of lock timeouts); we defer to that.
         #
-        # Note that we expect the headers object to be a CaseInsensitiveDict, as is the case with the requests library.
-        if rheaders is not None and "stripe-should-retry" in rheaders:
-            if rheaders["stripe-should-retry"] == "false":
+        # The headers object may be a plain dict with canonical or lower-case
+        # names, so look the header up with get_header instead of directly.
+        if rheaders is not None:
+            should_retry = _util.get_header(rheaders, "Stripe-Should-Retry")
+            if should_retry == "false":
                 return False
-            if rheaders["stripe-should-retry"] == "true":
+            if should_retry == "true":
                 return True
 
         # Retry on conflict errors.
